@@ -21,7 +21,7 @@
       <p class="mark">Statement Sorter</p>
       <h1>See which habits to change.</h1>
       <p class="lede">
-        Drop in a bank CSV. Set a monthly cap, mark a one-off, compare it with an earlier export, and see how one savings total covers your goals in priority order.
+        Drop in a bank CSV. Set a monthly cap, mark a one-off, and see how one savings total covers your goals in priority order.
       </p>
     </header>
 
@@ -31,15 +31,33 @@
       <p class="drop-hint">Dates are read as month/day/year, unless the first number is greater than 12.</p>
       <div class="actions">
         <button type="button" id="browse" class="primary">Choose a CSV</button>
-        <button type="button" id="sample" class="ghost">Try the sample statement</button>
-        <button type="button" id="compare-browse" class="ghost">Add an earlier CSV</button>
-        <button type="button" id="compare-sample" class="ghost">Add the earlier sample</button>
       </div>
       <input id="file" type="file" accept=".csv,.txt,text/csv,text/plain" tabindex="-1" aria-hidden="true" />
-      <input id="compare-file" type="file" accept=".csv,.txt,text/csv,text/plain" tabindex="-1" aria-hidden="true" />
     </div>
 
     <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="saved-section" class="saved" hidden aria-labelledby="saved-heading">
+      <div class="saved-head">
+        <h2 id="saved-heading">Saved statements</h2>
+        <label class="saved-sort" for="saved-sort">
+          Sort
+          <select id="saved-sort">
+            <option value="saved-desc">Newest saved</option>
+            <option value="saved-asc">Oldest saved</option>
+            <option value="period-desc">Latest statement</option>
+            <option value="period-asc">Earliest statement</option>
+            <option value="spent-desc">Highest spending</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+      </div>
+      <p class="saved-hint">Choose Compare on two statements to see what changed.</p>
+      <p id="saved-status" class="saved-status" hidden></p>
+      <p id="saved-error" class="error" hidden></p>
+      <p id="saved-empty" class="empty" hidden>No statements saved on this account yet.</p>
+      <ul id="saved-list" class="saved-list"></ul>
+    </section>
 
     <section id="results" class="results" hidden aria-live="polite">
       <div class="results-head">
@@ -47,7 +65,10 @@
           <p id="file-name" class="file-name"></p>
           <h2 id="date-span"></h2>
         </div>
-        <button type="button" id="reset" class="ghost">Clear</button>
+        <div class="results-actions">
+          <button type="button" id="save-statement" class="ghost">Save to account</button>
+          <button type="button" id="reset" class="ghost">Clear</button>
+        </div>
       </div>
 
       <div class="stats">
@@ -81,7 +102,10 @@
       <section id="compare-section" class="compare" hidden>
         <div class="compare-head">
           <h3>Since the earlier statement</h3>
-          <button type="button" id="compare-clear" class="text-btn">Remove</button>
+          <div class="compare-actions">
+            <button type="button" id="save-earlier" class="text-btn">Save the earlier statement</button>
+            <button type="button" id="compare-clear" class="text-btn">Remove</button>
+          </div>
         </div>
         <p id="compare-range"></p>
         <p id="compare-overall"></p>
@@ -164,13 +188,13 @@
     </section>
 
     <footer class="colophon">
-      <p>The statement is only used for this summary. Sign in and your caps, one-offs, and goals stay with the account. Signed out, they stay in this browser.</p>
+      <p>The statement on screen is only used for this summary until you save it. Sign in and your saved statements, caps, one-offs, and goals stay with the account. Signed out, the notes stay in this browser.</p>
     </footer>
 
     <div class="modal-backdrop" id="account-backdrop">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
         <h3 id="account-title">Sign in</h3>
-        <p id="account-desc">Sign in to keep your caps, one-offs, and savings goals with this account.</p>
+        <p id="account-desc">Sign in to keep statements, caps, one-offs, and savings goals with this account.</p>
         <p id="account-modal-error" class="error" hidden></p>
         <form id="account-form">
           <label class="account-field" id="account-name-field" hidden>

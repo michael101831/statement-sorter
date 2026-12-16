@@ -310,6 +310,99 @@ button:focus-visible,
   gap: 1rem;
 }
 
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.saved {
+  margin-top: 1.6rem;
+}
+
+.saved-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.saved-sort {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.saved-sort select {
+  min-width: 11rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.saved-hint,
+.saved-status {
+  margin-top: 0.55rem;
+  color: var(--muted);
+}
+
+.saved-list li.picked {
+  background: var(--accent-wash);
+}
+
+.saved-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.saved-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1rem;
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.saved-list li:last-child {
+  border-bottom: 0;
+}
+
+.saved-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.saved-meta,
+.saved-when {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.saved-when {
+  grid-column: 1;
+}
+
+.saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.85rem;
+}
+
 .file-name {
   margin-bottom: 0.2rem;
   font-family: var(--mono);
@@ -654,6 +747,12 @@ button:focus-visible,
   margin-bottom: 0;
 }
 
+.compare-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
 #compare-range,
 #compare-overall {
   margin-top: 0.35rem;
@@ -954,9 +1053,20 @@ td.amount.in {
     grid-template-columns: 1fr;
   }
 
-  .results-head {
+  .results-head,
+  .saved-head,
+  .compare-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .saved-list li {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-actions {
+    justify-content: flex-start;
+    margin-top: 0.35rem;
   }
 
   .goal-form,

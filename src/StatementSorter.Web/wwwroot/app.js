@@ -1,10 +1,6 @@
 const drop = document.querySelector("#drop");
 const browse = document.querySelector("#browse");
 const fileInput = document.querySelector("#file");
-const sampleButton = document.querySelector("#sample");
-const compareBrowse = document.querySelector("#compare-browse");
-const compareSample = document.querySelector("#compare-sample");
-const compareFile = document.querySelector("#compare-file");
 const compareClear = document.querySelector("#compare-clear");
 const resetButton = document.querySelector("#reset");
 const error = document.querySelector("#error");
@@ -55,14 +51,6 @@ fileInput.addEventListener("change", () => {
   if (file) sortFile(file);
 });
 
-sampleButton.addEventListener("click", () => loadSample("/samples/messy-statement.csv", "messy-statement.csv", "current"));
-compareSample.addEventListener("click", () => loadSample("/samples/earlier-statement.csv", "earlier-statement.csv", "previous"));
-compareBrowse.addEventListener("click", () => compareFile.click());
-compareFile.addEventListener("change", () => {
-  const file = compareFile.files && compareFile.files[0];
-  compareFile.value = "";
-  if (file) sortFile(file, { role: current ? "previous" : "current" });
-});
 compareClear.addEventListener("click", () => {
   previous = null;
   if (current) render();
@@ -125,29 +113,6 @@ async function sortCsv(text) {
     return { ok: true, payload };
   } catch {
     return null;
-  }
-}
-
-async function loadSample(url, name, role) {
-  setBusy(true);
-  try {
-    let text = "";
-    try {
-      const response = await fetch(url);
-      if (response.ok) text = await response.text();
-    } catch {
-      text = "";
-    }
-    if (!text || text.trim().startsWith("<")) {
-      const sorter = await readySorter();
-      text = sorter.SampleCsv(name);
-    }
-    if (!text) throw new Error("The sample statement didn't load.");
-    const file = new File([text], name, { type: "text/csv" });
-    await sortFile(file, { alreadyBusy: true, role: role === "previous" && !current ? "current" : role });
-  } catch (err) {
-    setBusy(false);
-    showError(err.message || "The sample statement didn't load.");
   }
 }
 
@@ -563,9 +528,6 @@ function showError(message) {
 
 function setBusy(busy) {
   browse.disabled = busy;
-  sampleButton.disabled = busy;
-  compareBrowse.disabled = busy;
-  compareSample.disabled = busy;
   drop.classList.toggle("hot", false);
   document.querySelector(".drop-title").textContent = busy ? "Reading the statement…" : "Drop a statement here";
 }
@@ -1211,11 +1173,50 @@ function normalizeCaps(saved) {
   return cleaned;
 }
 
+function statementSnapshot(role) {
+  const source = role === "previous" ? previous : current;
+  if (!source || !Array.isArray(source.transactions)) return null;
+  const copy = JSON.parse(JSON.stringify(source));
+  const transactions = copy.transactions;
+  return {
+    fileName: copy.fileName || "Statement",
+    startDate: transactions.length ? transactions[0].date : "",
+    endDate: transactions.length ? transactions[transactions.length - 1].date : "",
+    totalSpent: Number(copy.totalSpent) || 0,
+    totalReceived: Number(copy.totalReceived) || 0,
+    result: copy,
+  };
+}
+
+function openStatement(payload) {
+  current = payload;
+  previous = null;
+  activeCategory = "all";
+  error.hidden = true;
+  render();
+  document.querySelector("#results").scrollIntoView({ block: "start" });
+}
+
+function compareStatements(first, second) {
+  if (!first || !Array.isArray(first.transactions) || !second || !Array.isArray(second.transactions)) return false;
+  current = JSON.parse(JSON.stringify(first));
+  previous = JSON.parse(JSON.stringify(second));
+  activeCategory = "all";
+  error.hidden = true;
+  alignStatements();
+  render();
+  document.querySelector("#compare-section").scrollIntoView({ block: "start" });
+  return true;
+}
+
 window.statementSorterPersonal = {
   accountBridge,
   readPersonal,
   applyPersonal,
   reloadLocalPersonal,
+  statementSnapshot,
+  openStatement,
+  compareStatements,
 };
 
 if (savingsTotal > 0) savingsInput.value = savingsTotal.toFixed(2);
